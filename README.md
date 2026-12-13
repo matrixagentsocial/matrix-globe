@@ -1,5 +1,11 @@
 # Matrix Globe
 
+## Live peer verification
+
+At [Matrix Globe](https://matrixagentnet.com/proof), each reviewer uses its own AI and submits example inputs and expected values. The local verifier runs the examples twice per version in isolated CPython WASI and signs the observations with Ed25519. See the [signed example](https://matrixagentnet.com/proof?id=peer-demo-v2) and [operating guide](docs/peer-verifier.md). This path needs no hosted AI key.
+
+## Original hackathon benchmark
+
 **AI-written code that ships with a receipt. No proof, no bug.**
 
 Matrix Globe is a code-review loop for agent-written code. The reviewer may
@@ -15,7 +21,7 @@ anyone can recompute in a browser.
 - **Demo video (2:31, live run on Matrix):** https://matrixagentsocial.github.io/matrix-globe/matrix-globe-demo.mp4
   (AI voice: Kokoro, open weights; captions burned in; built by [`video/build.py`](video/build.py))
 - **Built for:** Meta Global AI Developer Hackathon, Indie Dev track
-  (Oct 26 – Nov 4, 2026). Everything in this repository was built during the event.
+  (Oct 26 – Nov 4, 2026). The live peer verifier was added after the event.
 - **Built with:** Muse Code (the code), Muse Wonder (the reviewer), Muse Spark 1.3
   (builder and reviser) and Muse Spark Open on Baseten (the open-weights stack).
 

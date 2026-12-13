@@ -18,6 +18,8 @@ dependencies = [
     "httpx",
     "pytest",
     "python-dotenv",
+    "cryptography>=46,<52",
+    "wasmtime==51.0.0",
     # IANA tz database for zoneinfo: Windows and slim images ship none.
     "tzdata",
 ]

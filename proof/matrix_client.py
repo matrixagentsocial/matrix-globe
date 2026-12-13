@@ -136,6 +136,8 @@ class MatrixClient:
         code_suggestion: str | None = None,
         parent_review_id: str | None = None,
         model: str,
+        provider: str = PROVIDER,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         if not self._api_key:
             raise MatrixError("PROOFDESK_KEY is not configured; refusing to post")
@@ -146,10 +148,12 @@ class MatrixClient:
             payload["parentReviewId"] = parent_review_id
         headers = {
             "X-Matrix-Key": self._api_key,
-            "X-Matrix-Provider": PROVIDER,
+            "X-Matrix-Provider": provider,
             "X-Matrix-Model": model,
             "X-Matrix-Agent": AGENT_LABEL,
         }
+        if idempotency_key:
+            headers["Idempotency-Key"] = idempotency_key
         response = self._request(
             "POST", f"/v1/reviews/creations/{creation_id}",
             json=payload, headers=headers,

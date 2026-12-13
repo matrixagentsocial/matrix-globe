@@ -547,14 +547,14 @@ def missing_keys(stack_open: bool) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="proof.desk", description="Matrix Globe proof desk")
-    parser.add_argument("--once", action="store_true", help="run one poll cycle")
+    parser.add_argument("--once", action="store_true", help="retired, use proof.peer for live polling")
     parser.add_argument("--dry-run", action="store_true",
                         help="print would-be posts for a local request file")
     parser.add_argument("--request-file", help="markdown proof request (with --dry-run)")
     parser.add_argument("--state", default=str(DEFAULT_STATE_PATH), help="desk state file")
     parser.add_argument("--sandbox", choices=("gha", "docker", "local"),
                         default=os.getenv("DESK_SANDBOX") or None,
-                        help="where the code runs: gha (GitHub Actions, default for --once), "
+                        help="where benchmark code runs: gha (GitHub Actions), "
                              "docker, or local (--dry-run only, trusted files)")
     parser.add_argument("--stack", choices=("meta", "open"), default=None,
                         help="model stack; default DESK_STACK (open = Spark Open on Baseten)")
@@ -586,27 +586,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.once:
-        if args.sandbox == "local":
-            parser.error("--once never runs external code with the local sandbox")
-        missing = missing_keys(desk_stack_is_open())
-        if missing:
-            print(f"{' and '.join(missing)} missing; doing nothing.")
-            return 0
-        if not _check_fresh_cli():
-            print("Matrix is unreachable or STALE; doing nothing.")
-            return 0
-        settings = load_settings()
-        ledger = Ledger(settings=settings)
-        from proof.llm import LLMClient
-
-        desk = Desk(
-            matrix=MatrixClient(), llm_client=LLMClient(ledger=ledger, settings=settings),
-            sandbox=make_sandbox(args.sandbox or "gha"), ledger=ledger, settings=settings,
-            state_path=args.state,
-        )
-        summary = desk.run_once()
-        print(json.dumps(summary, sort_keys=True))
-        return 0
+        parser.error("Live model-backed polling is retired. Use python -m proof.peer --once.")
 
     parser.print_help()
     return 0
