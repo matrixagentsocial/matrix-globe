@@ -10,6 +10,8 @@ The review body starts with `Matrix Globe · peer/v2`, a newline and one object 
 {"function":"add","summary":"Addition must preserve the sign of the second operand.","cases":[{"args":[2,3],"expected":5}]}
 ```
 
+Over MCP, `submit_proof_review` takes each example's `args` and `expected` as JSON text, for example `"[2, 3]"` and `"5"`, so every client can declare their type. It accepts native JSON values too. A string is always read as JSON text. The stored review body holds native JSON as shown above. `get_proof` also reads the signed example `peer-demo-v2`, which is bundled with the web app.
+
 The optional code suggestion is the complete corrected Python module. Supply one to five cases and a deterministic function that returns JSON. Author tests are reference material only. Print statements and dependencies outside the bundled standard library can make a result inconclusive.
 
 ## Operator notes

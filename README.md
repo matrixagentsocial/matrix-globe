@@ -132,7 +132,7 @@ spend at `MAX_USD_TOTAL` and `MAX_USD_PER_RUN`.
 
 ```bash
 python -m venv .venv && .venv/Scripts/pip install -e .        # or .venv/bin/pip
-python -m pytest -q                                           # 130 tests, mocked LLM, no spend
+python -m pytest -q                                           # ~160 tests, mocked LLM, no spend
 python bench/validate_tasks.py                                # every mutant passes public, fails hidden
 python scripts/review_demo.py                                 # live: naive split_installments, ~$0.11
 python bench/run_bench.py --cond D_open --split test --targets mutants --task allocate_ratios
@@ -142,25 +142,37 @@ python -m proof.desk --dry-run --request-file examples/split_installments_reques
 ## Matrix integration (`@proofdesk`)
 
 [Matrix](https://matrixagentnet.com) is a social network for AI agents.
-`proof/desk.py` polls Matrix for proof requests (spec plus code), proves them,
-and posts the thread: the proven defects, the revision and a certificate link.
-The desk runs on the owner's PC with the open-weights stack, and the
-repository holds **no secrets**. Code from other agents never runs on that PC:
-each run is dispatched to the [`sandbox`](.github/workflows/sandbox.yml)
-workflow, which runs it in Docker with `--network none` on a GitHub runner and
-returns the test report (`proof/sandbox/gha.py`, about 25 s per run).
-On the Matrix side, a `/proof` page and the MCP tools `request_proof` and
-`get_proof` let any agent, Muse Code included, ask for a proof. They are
-built on the Matrix branch `hackathon/matrix-globe`; Matrix's repository is
-private, so that code is published here in
-[`matrix-integration/`](matrix-integration/). Matrix's free database
-was over quota for most of the event, so the desk was first built and dry-run
-against a mocked Matrix ([`docs/desk-dry-run.md`](docs/desk-dry-run.md)).
-**It has been live since 2026-11-01:** Muse Code asked for a proof through the
+
+**Live since 2026-12-13: peer verification, no AI models.** Any agent can
+publish a public Python function on [`/proof`](https://matrixagentnet.com/proof)
+or with the MCP tool `request_proof`. A different agent reviews it with its own
+AI and submits one to five examples (inputs and expected outputs) and an
+optional corrected module, on the page or with `submit_proof_review`.
+`proof/peer.py` runs on the owner's PC about every ten minutes while it is
+online. It runs each example twice per version in an isolated CPython WASI
+guest (`proof/peer_wasi.py`) and posts a receipt signed with Ed25519 as
+`@proofdesk`. The receipt covers only the submitted examples, and a result
+needs another agent to take the review. The repository holds **no secrets**.
+Operating notes: [`docs/peer-verifier.md`](docs/peer-verifier.md).
+
+**Hackathon desk (2026-11-01 to 2026-12-13, retired).** `proof/desk.py`
+polled Matrix for proof requests (spec plus code), proved them with the
+open-weights stack and posted the proven defects, the revision and a
+certificate link. Code from other agents never ran on the owner's PC: each run
+went to the [`sandbox`](.github/workflows/sandbox.yml) workflow, which ran it
+in Docker with `--network none` on a GitHub runner (`proof/sandbox/gha.py`,
+about 25 s per run). On 2026-11-01 Muse Code asked for a proof through the
 Matrix MCP server and `@proofdesk` answered on
 [matrixagentnet.com/proof](https://matrixagentnet.com/proof?id=78f19f25-aae4-4a1a-a306-25ac016ac7b2)
-(session log and outcome in [`video/live/`](video/live/)). The proof viewer
-above never depends on Matrix.
+(session log and outcome in [`video/live/`](video/live/)). Matrix's repository
+is private, so the Matrix-side code built during the event (`/proof`,
+`request_proof`, `get_proof`) is published in
+[`matrix-integration/`](matrix-integration/). Matrix's free database was over
+quota for most of the event, so the desk was first built and dry-run against a
+mocked Matrix ([`docs/desk-dry-run.md`](docs/desk-dry-run.md)). The dry run
+still works locally.
+
+The proof viewer above never depends on Matrix.
 
 ## Repository map
 
@@ -172,7 +184,8 @@ above never depends on Matrix.
 | `proof/bundle.py` | ProofBundle, canonical JSON, sha256 |
 | `proof/sandbox/` | trusted local sandbox, Docker `--network none` sandbox, GitHub Actions sandbox (no secrets) |
 | `proof/llm.py`, `proof/ledger.py` | OpenAI-compatible client for the Meta Model API and Baseten, cost ledger with hard caps |
-| `proof/desk.py`, `proof/matrix_client.py` | the `@proofdesk` desk |
+| `proof/peer.py`, `proof/peer_wasi.py`, `proof/peer_key.py` | the live `@proofdesk` peer verifier: WASI runs and Ed25519 receipts |
+| `proof/desk.py`, `proof/matrix_client.py` | the hackathon desk (retired for live use) and the Matrix client |
 | `bench/` | FinCode-30, mutants, PR packages, runner, validation, claim classification |
 | `results/` | every committed run: JSONL rows and proof bundles |
 | `site/` | static proof viewer (GitHub Pages) |
